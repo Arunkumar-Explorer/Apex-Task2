@@ -1,45 +1,26 @@
 ﻿<?php
-// index.php - displays DB connection and lists users
-ini_set('display_errors', 1);
-error_reporting(E_ALL);
+require 'config.php';
 
-require_once __DIR__ . '/db.php';
-
-?><!doctype html>
-<html>
-<head>
-  <meta charset="utf-8">
-  <title>My Project</title>
-</head>
-<body>
-  <h1>My Project</h1>
-  <p>If you see this, Apache + PHP are working.</p>
-
-<?php
-if (isset($mysqli) && $mysqli instanceof mysqli) {
-    $result = $mysqli->query("SELECT NOW() AS now_time");
-    if ($result) {
-        $row = $result->fetch_assoc();
-        echo '<p><strong>Database connection OK</strong> — server time: ' . htmlspecialchars($row['now_time']) . '</p>';
-    } else {
-        echo '<p><strong>DB query failed:</strong> ' . htmlspecialchars($mysqli->error) . '</p>';
-    }
-
-    $res = $mysqli->query("SELECT id, name FROM users ORDER BY id");
-    if ($res && $res->num_rows) {
-        echo '<h3>User List</h3><ul>';
-        while ($r = $res->fetch_assoc()) {
-            echo '<li>' . htmlspecialchars($r['name']) . '</li>';
-        }
-        echo '</ul>';
-    } else {
-        echo '<p>No users found. Add some via phpMyAdmin or the mysql shell.</p>';
-    }
-} else {
-    echo '<p><strong>DB connection not available.</strong> Check db.php</p>';
+// If not logged in → go to login
+if(!isset($_SESSION['user'])){
+    header("Location: login.php");
+    exit;
 }
+
+// Fetch posts
+$posts = mysqli_query($conn, "SELECT * FROM posts ORDER BY id DESC");
 ?>
+<h1>Welcome to Dashboard</h1>
 
-</body>
-</html>
+<a href="create.php">Create New Post</a> |
+<a href="logout.php">Logout</a>
+<hr>
 
+<?php while($p = mysqli_fetch_assoc($posts)): ?>
+    <h3><?= $p['title'] ?></h3>
+    <p><?= $p['content'] ?></p>
+
+    <a href="edit.php?id=<?= $p['id'] ?>">Edit</a> |
+    <a href="delete.php?id=<?= $p['id'] ?>">Delete</a>
+    <hr>
+<?php endwhile; ?>
